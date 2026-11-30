@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의리 금고</title>
+<link rel="stylesheet" href="style.css?v=14">
+</head>
+<body>
+<div class="too-narrow">창이 너무 작음 · 640×360 이상</div>
+
+<div class="viewport">
+
+<!-- ═════════════ S1 · 타이틀 ═════════════ -->
+<section class="stage screen" id="screen-title">
+  <div class="fullscreen title">
+    <div class="title__top">
+      <button class="icon-btn" data-help title="한 장 규칙">?</button>
+      <button class="icon-btn" data-sound title="소리">🔊</button>
+    </div>
+    <div class="title__masks">
+      <div class="mask mask--p0 mask--xl"></div>
+      <div class="mask mask--p1 mask--xl"></div>
+      <div class="mask mask--p2 mask--xl"></div>
+    </div>
+    <h1 class="title__logo">의리 금고</h1>
+    <div class="title__tag">셋이 털고, 손으로 나눈다</div>
+    <div class="mode-pick" data-mode-pick>
+      <button class="mode-card mode-card--solo" data-act="go-solo">
+        <span class="mode-card__icon">🗺️</span>
+        <span class="mode-card__title">혼자 하기</span>
+        <span class="mode-card__sub">도시 금고 지도 · 자유 대전</span>
+      </button>
+      <button class="mode-card mode-card--friends" data-act="go-friends">
+        <span class="mode-card__icon">👥</span>
+        <span class="mode-card__title">친구와 하기</span>
+        <span class="mode-card__sub">방 코드 4자리 · 3인 전용</span>
+      </button>
+    </div>
+    <div class="title__panel" data-friends-panel style="display:none">
+      <label class="field">
+        <span class="field__label">이름 · 최대 6자</span>
+        <input class="field__input" maxlength="6" data-title-name>
+      </label>
+      <div class="title__row">
+        <div class="title__col">
+          <div class="field__label">방장</div>
+          <button class="btn btn--gold btn--wide" data-act="create">방 만들기</button>
+        </div>
+        <div class="title__or">또는</div>
+        <div class="title__col">
+          <div class="field__label">방 코드 4자리</div>
+          <div class="title__join">
+            <input class="code-input" maxlength="4" placeholder="K7Q2" data-title-code>
+            <button class="btn" data-act="join">입장</button>
+          </div>
+        </div>
+      </div>
+      <div class="title__error" data-title-error></div>
+      <button class="btn btn--sm btn--ghost" data-act="go-modes">◀ 모드 고르기</button>
+    </div>
+    <div class="title__foot">3인 전용 · 한 판 약 12분 · 설치 없음</div>
+  </div>
+</section>
+
+<!-- ═════════════ S2 · 방 대기 ═════════════ -->
+<section class="stage screen" id="screen-room">
+  <div class="fullscreen room">
+    <div class="title__top">
+      <button class="icon-btn" data-help title="한 장 규칙">?</button>
+      <button class="icon-btn" data-sound title="소리">🔊</button>
+    </div>
+    <div class="room__code">
+      <div class="field__label">방 코드</div>
+      <div class="room__code-value" data-room-code>----</div>
+      <button class="btn btn--sm" data-act="copy-code">코드 복사</button>
+    </div>
+    <div class="room__hint">실제 앉은 자리 고르기 · 화면 좌우와 차례가 이 순서</div>
+    <div class="room__chairs" data-chairs></div>
+    <div class="room__start">
+      <button class="btn btn--gold btn--wide" data-room-start disabled>3명 필요</button>
+      <div class="me__hint" data-room-note>방장만 시작 가능</div>
+    </div>
+    <div class="room__rules">
+      <span>🂠 뽑기 · 가방 또는 주머니</span>
+      <span>🚨 경보 4장 · 경찰</span>
+      <span>🚜 탈출 · 🖐 나눔 ✊ 챙김</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ S3 · 막 진행 ═════════════ -->
+<section class="stage screen" id="screen-game">
+  <header class="topbar">
+    <div class="topbar__act" data-top-act>막 1/4 <small>배율 ×1</small></div>
+    <div class="topbar__group">경보 <div class="alarm-lamps" data-lamps></div></div>
+    <div class="topbar__group">남은 카드 <b data-deck-count>0</b></div>
+    <div class="topbar__spacer"></div>
+    <div class="topbar__group" data-spectate hidden>관전</div>
+    <div class="topbar__timer" data-timer>⏱ -</div>
+    <button class="icon-btn" data-act="quit" title="그만하기" hidden>⏏</button>
+    <button class="icon-btn" data-help title="한 장 규칙">?</button>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+
+  <aside class="side side--left">
+    <div class="seat" data-side="0"></div>
+    <div class="log" data-log></div>
+  </aside>
+
+  <main class="vault">
+    <div class="vault__door">
+      <span class="vault__bolt" style="top:12px;left:141px"></span>
+      <span class="vault__bolt" style="bottom:12px;left:141px"></span>
+      <span class="vault__bolt" style="left:12px;top:141px"></span>
+      <span class="vault__bolt" style="right:12px;top:141px"></span>
+      <span class="vault__dial"></span>
+      <div class="deck">
+        <div class="deck__pile" data-pile>
+          <div class="card"><div class="card__inner"><div class="card__face card__back"></div><div class="card__face card__front"></div></div></div>
+          <div class="card"><div class="card__inner"><div class="card__face card__back"></div><div class="card__face card__front"></div></div></div>
+          <div class="card"><div class="card__inner"><div class="card__face card__back"></div><div class="card__face card__front"></div></div></div>
+          <div class="deck__count">덱</div>
+        </div>
+        <div class="deck__slot" data-slot>공개 카드<br>자리</div>
+      </div>
+    </div>
+    <div class="bag">
+      <div class="bag__sack" data-sack>💰</div>
+      <div>
+        <div class="bag__total" data-bag-total>0</div>
+        <div class="bag__mult">탈출 시 <b data-bag-mult>×1</b> = <span data-bag-x>0</span></div>
+      </div>
+      <div class="bag-row" data-bag-row></div>
+    </div>
+  </main>
+
+  <aside class="side side--right">
+    <div class="seat" data-side="1"></div>
+    <div class="payout" data-payout></div>
+  </aside>
+
+  <footer class="seat me" data-me>
+    <div class="me__block">
+      <div class="seat__head"><div class="mask" data-me-mask></div><div><div class="seat__name" data-me-name>-</div><div class="seat__sub" data-me-sub>대기</div></div></div>
+      <div class="seat__money"><span data-me-money>0</span> <small>내 금고</small></div>
+      <div class="seat__row">주머니 <b data-my-pocket-count>0장</b></div>
+    </div>
+
+    <div class="me__block">
+      <div class="me__label">장비 2 · 누르고 있는 동안 보기 <button class="btn btn--sm gear-use" data-act="gear-menu" disabled>장비 사용</button></div>
+      <div class="peek" data-peek tabindex="0" style="height:112px">
+        <div class="peek__cover"><div class="gear"></div><div class="gear"></div></div>
+        <div class="peek__body" style="display:flex;gap:8px" data-gear-body></div>
+      </div>
+    </div>
+
+    <div class="me__actions" data-actions>
+      <div data-state="pick" style="display:none">
+        <div class="me__actions-row">
+          <button class="btn btn--gold is-glow" data-act="draw">뽑기</button>
+          <button class="btn btn--ghost" data-act="escape">탈출</button>
+        </div>
+        <div class="me__hint" data-pick-hint><kbd>D</kbd> 뽑기 · <kbd>E</kbd> 탈출</div>
+      </div>
+      <div data-state="placed" style="display:none;align-items:center;gap:18px">
+        <div class="peek" data-peek tabindex="0" style="width:96px;height:132px">
+          <div class="peek__cover"><div class="card card--draw"><div class="card__inner"><div class="card__face card__back"></div><div class="card__face card__front"></div></div></div></div>
+          <div class="peek__body"><div class="card is-flip"><div class="card__inner" style="transition:none"><div class="card__face card__back"></div><div class="card__face card__front"><div><div class="card__amount" data-drawn-amount>0</div><div class="card__label">전리품</div></div></div></div></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn--gold" data-act="bag">가방</button>
+          <button class="btn" data-act="pocket">주머니</button>
+          <div class="me__hint" data-place-hint>카드 누르고 보기 · <kbd>B</kbd> 가방 · <kbd>P</kbd> 주머니</div>
+        </div>
+      </div>
+      <div data-state="wait" style="display:none;width:100%">
+        <div class="turn-wait">
+          <div class="turn-wait__who" data-wait-who>-</div>
+          <div class="timebar"><span data-timebar></span></div>
+          <div class="me__hint" data-wait-hint>버티기는 탈출 선언 직후</div>
+          <div class="react" data-react>
+            <button class="react__btn react__btn--fire" data-act="react-fire">🔥 부추기기 <kbd>F</kbd></button>
+            <button class="react__btn react__btn--stop" data-act="react-stop">✋ 말리기 <kbd>G</kbd></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="me__block">
+      <div class="me__label">내 주머니 · 막당 1장 · 300 이하</div>
+      <div class="peek" data-peek tabindex="0" style="height:80px">
+        <div class="peek__cover"><span class="chip chip--back" data-pocket-cover>비어 있음</span></div>
+        <div class="peek__body" style="display:flex;align-items:center;gap:6px" data-pocket-body></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 버티기 창 (선언자 빼고 모두 같은 모양 · 선언자는 대기 문구) -->
+  <div class="quick quick--hold" data-hold hidden>
+    <div class="quick__title"><span class="who" data-hold-who>-</span> 탈출 선언 · 버티기</div>
+    <div class="quick__timer" data-quick-timer><span>3</span></div>
+    <div class="quick__sub" data-hold-sub>버티기 = 탈출 무효, 선언자는 한 장 더 뽑기 · 장비 없으면 넘김과 같음</div>
+    <div class="quick__body" data-hold-body>
+      <div class="quick__buttons" data-hold-buttons>
+        <button class="btn btn--gold" data-act="hold-use">🧱 버티기</button>
+        <button class="btn" data-act="hold-pass">넘김</button>
+      </div>
+      <div class="quick__wait" data-hold-wait hidden>버티기 대기</div>
+    </div>
+    <div class="quick__keys" data-hold-keys><kbd>H</kbd> 버티기 · <kbd>P</kbd> 넘김 · 시간 끝나면 자동 넘김</div>
+  </div>
+
+  <!-- 경보 테이프 창 (경보를 뽑은 사람만) -->
+  <div class="quick quick--tape" data-tape hidden>
+    <div class="quick__title">🚨 경보 <span data-tape-n>1</span>/<span data-tape-limit>4</span></div>
+    <div class="quick__timer" data-quick-timer><span>3</span></div>
+    <div class="quick__sub">테이프 = 이 경보 무효 · 장비 없으면 받아들임과 같음</div>
+    <div class="quick__body">
+      <div class="card card--alarm is-flip"><div class="card__inner" style="transition:none"><div class="card__face card__back"></div><div class="card__face card__front"><div><div class="card__amount">🚨</div><div class="card__label" style="color:#fff">경보</div></div></div></div></div>
+      <div class="quick__buttons" style="flex-direction:column">
+        <button class="btn btn--gold" data-act="tape-use">🩹 테이프 사용</button>
+        <button class="btn" data-act="tape-accept">받아들임</button>
+      </div>
+    </div>
+    <div class="quick__keys"><kbd>T</kbd> 테이프 · <kbd>A</kbd> 받아들임 · 시간 끝나면 자동 받아들임</div>
+  </div>
+
+  <!-- 장비 고르기 -->
+  <div class="frisk-pick" data-gear-menu hidden>
+    <div class="frisk-pick__card">
+      <div class="frisk-pick__title">장비 사용 <small>한 판에 한 번 · 사용 사실은 모두에게 공개</small></div>
+      <div class="frisk-pick__targets" data-gear-menu-list></div>
+      <div class="frisk-pick__foot"><span class="me__hint">버티기 · 테이프는 해당 창에서만</span><button class="btn btn--ghost btn--sm" data-act="gear-cancel">닫기</button></div>
+    </div>
+  </div>
+
+  <!-- 몸수색 대상 고르기 -->
+  <div class="frisk-pick" data-frisk hidden>
+    <div class="frisk-pick__card">
+      <div class="frisk-pick__title">🔍 몸수색 · 대상 <small>결과는 나만 · 대상 이름은 공개</small></div>
+      <div class="frisk-pick__targets" data-frisk-list></div>
+      <div class="frisk-pick__foot"><span class="me__hint">주머니 0장이어도 선택 가능 · 장비 소모</span>
+        <span style="display:flex;gap:8px"><button class="btn btn--ghost btn--sm" data-act="frisk-cancel">취소</button><button class="btn btn--gold btn--sm" data-act="frisk-go" disabled>확인</button></span></div>
+    </div>
+  </div>
+
+  <div class="overlay" data-overlay><div class="countdown"></div></div>
+</section>
+
+<!-- ═════════════ S4 · 탈출 투표 ═════════════ -->
+<section class="stage screen" id="screen-vote">
+  <header class="topbar">
+    <div class="topbar__act" data-vote-act>탈출 차 <small>-</small></div>
+    <div class="topbar__group">1 나눔 · 2 챙김 · 확정 뒤 변경 불가</div>
+    <div class="topbar__spacer"></div>
+    <div class="topbar__timer" data-timer>⏱ -</div>
+    <button class="icon-btn" data-help title="한 장 규칙">?</button>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+  <div class="vote">
+    <div class="vote__scene">
+      <div class="vote__moon"></div>
+      <div class="vote__bag-total">
+        <div class="bag__mult" data-vote-formula>-</div>
+        <div class="bag__total" data-vote-bag>💰 0</div>
+      </div>
+      <div class="tractor">
+        <div class="tractor__riders" data-riders></div>
+        <div class="tractor__bed"></div>
+        <div class="tractor__engine"></div>
+        <div class="tractor__pipe"></div>
+        <span class="tractor__smoke"></span><span class="tractor__smoke"></span><span class="tractor__smoke"></span>
+        <div class="tractor__wheel tractor__wheel--back"></div>
+        <div class="tractor__wheel tractor__wheel--front"></div>
+      </div>
+    </div>
+    <div class="vote__panel">
+      <h3>내 몫 · 상대 둘의 선택별</h3>
+      <div class="share-grid" data-share-grid></div>
+      <div class="me__hint" data-share-note>가방 × 막 배율 기준 · 10 단위 반올림</div>
+    </div>
+    <div class="vote__panel">
+      <h3>내 손</h3>
+      <div class="my-hand">
+        <div class="peek" data-peek tabindex="0">
+          <div class="peek__cover"><div class="my-hand__cover">누르고 있는<br>동안 보기</div></div>
+          <div class="peek__body"><div class="hand" data-my-hand>🖐</div></div>
+        </div>
+        <div class="my-hand__controls">
+          <div class="me__hint"><kbd>1</kbd> 나눔 · <kbd>2</kbd> 챙김 · 화면에 선택 표시 없음</div>
+          <button class="btn" data-act="cycle">손 바꾸기</button>
+          <button class="btn btn--gold" data-act="confirm">확정</button>
+          <div class="me__hint" data-vote-note>미확정 · 시간 끝나면 자동 나눔</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ S5 · 막 결과 ═════════════ -->
+<section class="stage screen" id="screen-result">
+  <header class="topbar">
+    <div class="topbar__act" data-res-act>막 결과</div>
+    <div class="topbar__group">가방 <b data-res-bag>0</b></div>
+    <div class="topbar__spacer"></div>
+    <button class="icon-btn" data-help title="한 장 규칙">?</button>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+  <div class="result">
+    <div class="result__arena">
+      <div class="result__hands" data-hands>
+        <div class="hand hand--p0 hand--from-left is-hidden" data-hand="0">🖐</div>
+        <div class="hand hand--p1 hand--from-bottom is-hidden" data-hand="1">🖐</div>
+        <div class="hand hand--p2 hand--from-right is-hidden" data-hand="2">🖐</div>
+      </div>
+      <div class="result__names" data-names></div>
+      <div class="result__bag" data-res-sack><div class="bag__sack">💰</div><div class="result__bag-total" data-res-sack-total>0</div></div>
+      <div class="result__tractor" data-res-tractor>
+        <div class="tractor">
+          <div class="tractor__riders">
+            <div class="rider"><div class="mask mask--p0"></div></div>
+            <div class="rider"><div class="mask mask--p1"></div></div>
+            <div class="rider"><div class="mask mask--p2"></div></div>
+          </div>
+          <div class="tractor__bed"></div>
+          <div class="tractor__engine"></div>
+          <div class="tractor__pipe"></div>
+          <span class="tractor__smoke"></span><span class="tractor__smoke"></span><span class="tractor__smoke"></span>
+          <div class="tractor__wheel tractor__wheel--back"></div>
+          <div class="tractor__wheel tractor__wheel--front"></div>
+          <div class="tractor__puff">펑</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="result__split">
+        <div class="split split--p0"><div class="mask" data-mask="0"></div><div class="split__name" data-split-name="0">-</div><div class="split__gain" data-gain="0">+0</div><div class="split__bar"><span data-bar="0"></span></div><div class="split__note" data-note="0">-</div></div>
+        <div class="split split--p1"><div class="mask" data-mask="1"></div><div class="split__name" data-split-name="1">-</div><div class="split__gain" data-gain="1">+0</div><div class="split__bar"><span data-bar="1"></span></div><div class="split__note" data-note="1">-</div></div>
+        <div class="split split--p2"><div class="mask" data-mask="2"></div><div class="split__name" data-split-name="2">-</div><div class="split__gain" data-gain="2">+0</div><div class="split__bar"><span data-bar="2"></span></div><div class="split__note" data-note="2">-</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" data-overlay><div class="countdown"></div></div>
+  <div class="cop" data-cop><span class="cop__bike">🚲</span>👮<span class="cop__basket">🧺💰</span></div>
+</section>
+
+<!-- ═════════════ S6 · 판 끝 복기 ═════════════ -->
+<section class="stage screen" id="screen-recap">
+  <header class="topbar">
+    <div class="topbar__act">판 끝 <small data-recap-sub>복기</small></div>
+    <div class="topbar__group" data-recap-info>-</div>
+    <div class="topbar__spacer"></div>
+    <button class="icon-btn" data-help title="한 장 규칙">?</button>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+  <div class="fullscreen recap">
+    <div class="recap__podium" data-podium></div>
+    <div class="recap__timeline" data-timeline></div>
+    <div class="recap__bottom">
+      <div class="recap__badges" data-badges></div>
+      <div class="recap__actions">
+        <button class="btn btn--gold" data-act="again">다시 하기</button>
+        <button class="btn btn--ghost" data-act="leave">방 나가기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ C1 · 혼자 하기 (지도 + 자유 대전) ═════════════ -->
+<section class="stage screen" id="screen-solo">
+  <header class="topbar">
+    <button class="btn btn--sm btn--ghost" data-act="go-modes">◀ 뒤로</button>
+    <div class="topbar__act">혼자 하기</div>
+    <div class="star-total" data-star-total>★ 0/9 <small>도시 금고 별</small></div>
+    <div class="topbar__spacer"></div>
+    <button class="icon-btn" data-help title="한 장 규칙">?</button>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+  <div class="solo">
+    <div class="city">
+      <div class="city__label">도시 금고 지도 <small>금고 누르기 · 도전</small></div>
+      <svg class="city__path" viewBox="0 0 860 600" preserveAspectRatio="none" data-city-path></svg>
+      <div data-pins style="display:contents"></div>
+    </div>
+    <aside class="free">
+      <div class="free__title">자유 대전 <span class="tag" data-free-record>기록 0판</span></div>
+      <div class="free__label">프리셋</div>
+      <div data-presets style="display:contents"></div>
+      <div class="free__label">NPC 고르기 · 2명</div>
+      <div class="npc-picks" data-npc-picks></div>
+      <div class="free__label">버릇 정확도</div>
+      <div class="seg" data-acc-seg><button data-acc="0.85">쉬움 85%</button><button data-acc="0.7">보통 70%</button><button data-acc="0.5">어려움 50%</button></div>
+      <div class="free__warn" data-free-warn></div>
+      <button class="btn btn--gold btn--wide" data-act="free-start">자유 대전 시작</button>
+      <div class="free__tools" style="display:flex;gap:6px;justify-content:center"><button class="btn btn--ghost btn--sm" data-act="save-export">기록 내보내기</button><button class="btn btn--ghost btn--sm" data-act="save-import">가져오기</button><button class="btn btn--ghost btn--sm" data-act="save-wipe">기록 지우기</button></div>
+    </aside>
+  </div>
+  <div class="vault-card" data-vault-card hidden>
+    <div class="vault-card__box">
+      <div class="vault-card__head">
+        <div class="vault-card__icon" data-vc-icon></div>
+        <div>
+          <div class="vault-card__name" data-vc-name></div>
+          <div class="vault-card__desc" data-vc-desc></div>
+          <div class="vault-card__rule" data-vc-rule></div>
+        </div>
+      </div>
+      <div class="vault-card__goals" data-vc-goals></div>
+      <div class="vault-card__vs" data-vc-vs></div>
+      <div class="vault-card__meta" data-vc-meta></div>
+      <div class="vault-card__actions">
+        <button class="btn btn--ghost" data-act="vc-close">닫기</button>
+        <button class="btn btn--gold" data-act="vc-go">도전</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ C2 · 상대 소개 ═════════════ -->
+<section class="stage screen" id="screen-versus">
+  <header class="topbar">
+    <div class="topbar__act" data-vs-title>자유 대전</div>
+    <div class="topbar__group" data-vs-sub></div>
+    <div class="topbar__spacer"></div>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+  <div class="versus">
+    <div class="versus__title">오늘의 일당<small>4막 뒤 금고 최다 · 말버릇이 단서</small></div>
+    <div class="versus__cards" data-vs-cards></div>
+    <div class="versus__actions">
+      <button class="btn btn--ghost" data-act="vs-back">뒤로</button>
+      <button class="btn btn--gold" data-act="vs-start">시작</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ C4 · 결과 · 별 ═════════════ -->
+<section class="stage screen" id="screen-stars">
+  <header class="topbar">
+    <div class="topbar__act" data-sr-top>결과</div>
+    <div class="topbar__group" data-sr-sub></div>
+    <div class="topbar__spacer"></div>
+    <button class="icon-btn" data-sound title="소리">🔊</button>
+  </header>
+  <div class="star-result">
+    <div class="star-result__main">
+      <div class="star-result__head">
+        <span style="font-size:52px" data-sr-icon></span>
+        <div class="star-result__title" data-sr-title></div>
+        <div class="star-result__rank" data-sr-rank></div>
+      </div>
+      <div data-sr-rows style="display:contents"></div>
+      <div class="star-result__actions">
+        <button class="btn btn--ghost" data-act="sr-retry">다시 도전</button>
+        <button class="btn btn--gold" data-act="sr-map">지도로</button>
+      </div>
+    </div>
+    <div class="unlocks" data-unlocks hidden></div>
+  </div>
+</section>
+
+<!-- ═════════════ 한 장 규칙 ═════════════ -->
+<div class="rules-sheet" data-rules hidden>
+  <div class="rules-sheet__card">
+    <div class="rules-sheet__head">
+      <div class="rules-sheet__title">한 장 규칙</div>
+      <div class="rules-sheet__sub">셋이 금고 4개 · 막마다 가방 배율 ↑ · 금고 최다 승리</div>
+    </div>
+    <ol class="rules-sheet__steps">
+      <li class="rule-step"><div class="rule-step__no">1</div><div class="rule-step__pic"><span class="chip chip--back">金</span></div><div class="rule-step__text"><b>내 차례</b>뽑기 또는 탈출</div></li>
+      <li class="rule-step"><div class="rule-step__no">2</div><div class="rule-step__pic">💰 <span class="rule-step__vs">/</span> 🤫</div><div class="rule-step__text"><b>돈 카드</b>가방 · 모두의 몫, 공개<br>주머니 · 내 몫, 비밀<br>막당 1장 · 300 이하</div></li>
+      <li class="rule-step rule-step--alarm"><div class="rule-step__no">3</div><div class="rule-step__pic">🚨🚨🚨🚨</div><div class="rule-step__text"><b>경보 4장 · 경찰</b>주머니 전부 몰수<br>남은 가방 절반으로 투표</div></li>
+      <li class="rule-step"><div class="rule-step__no">4</div><div class="rule-step__pic">🖐 <span class="rule-step__vs">/</span> ✊</div><div class="rule-step__text"><b>탈출 · 동시 공개</b>나눔 또는 챙김<br>혼자 챙김 · 크게 / 둘이 챙김 · 나눈 사람 승</div></li>
+    </ol>
+    <div class="rules-sheet__note">주머니 = <b>탈출 성공 시 내 금고</b> · 경찰·전원 배신이면 몰수</div>
+    <div class="rules-sheet__gear" data-rules-gear></div>
+    <div class="rules-sheet__table" data-rules-table></div>
+    <div class="rules-sheet__foot">
+      <span>장비 2장 · 각 한 번 · 누르고 있는 동안 보기</span>
+      <button class="btn btn--gold" data-rules-close>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ 방장 끊김 ═════════════ -->
+<div class="host-lost" data-host-lost hidden>
+  <div class="host-lost__card">
+    <div class="host-lost__icon">📡</div>
+    <div class="host-lost__title" data-host-title>방장 연결 끊김</div>
+    <div class="host-lost__spin"></div>
+    <div class="host-lost__text" data-host-text>재접속 대기 · 판은 그대로 보존</div>
+    <div class="host-lost__actions" data-host-actions hidden>
+      <button class="btn btn--gold" data-act="to-title">타이틀로</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="config.js?v=14"></script>
+<script src="rules.js?v=14"></script>
+<script src="net.js?v=14"></script>
+<script src="host.js?v=14"></script>
+<script src="npc.js?v=14"></script>
+<script src="campaign.js?v=14"></script>
+<script src="ui.js?v=14"></script>
+</body>
+</html>
