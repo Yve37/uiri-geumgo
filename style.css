@@ -365,9 +365,9 @@ body {
 .me__label { font-size: 13px; color: var(--muted); font-weight: 700; }
 .me__actions { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .me__actions-row { display: flex; gap: 14px; }
-.me__hint { font-size: 14px; color: var(--muted); }
+.me__hint { font-size: 15px; font-weight: 700; color: #d9dcf2; }
 .me__hint kbd {
-  font: 13px var(--font-body); background: var(--panel-2); border: 2px solid var(--line);
+  font: 700 14px var(--font-body); background: var(--panel-2); border: 2px solid var(--line);
   border-radius: 5px; padding: 0 5px; color: var(--ink);
 }
 
@@ -939,9 +939,9 @@ body {
 .quick__buttons { display: flex; gap: 12px; }
 .quick__buttons .btn { min-width: 170px; }
 .quick__wait { font: 20px var(--font-title); color: var(--muted); }
-.quick__keys { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); }
+.quick__keys { grid-column: 1 / -1; text-align: center; font-size: 14px; font-weight: 700; color: #d9dcf2; }
 .quick__keys kbd {
-  font: 13px var(--font-body); background: var(--panel-2); border: 2px solid var(--line);
+  font: 700 14px var(--font-body); background: var(--panel-2); border: 2px solid var(--line);
   border-radius: 5px; padding: 0 5px; color: var(--ink);
 }
 .gear-use { margin-left: 6px; height: 24px; padding: 0 8px; font-size: 13px; vertical-align: middle; }
@@ -1584,3 +1584,51 @@ body {
 .mock-tools .btn { white-space: nowrap; }
 .screen { display: none; }
 .screen.is-active { display: grid; }
+
+/* ───────── 2026-12-01 안내 띠 · 행동 타이머 · 장비 칸 · 주머니 상태 ───────── */
+.icon-btn--text { width: auto; padding: 0 10px; font: 900 15px var(--font-body); }
+.icon-btn--text[aria-pressed="false"] { color: var(--muted); background: transparent; border-style: dashed; text-decoration: line-through; }
+
+.guide {
+  position: absolute; z-index: 22; left: 50%; top: 2px; transform: translateX(-50%);
+  width: max-content; max-width: 680px; padding: 5px 24px 7px;
+  background: rgba(7, 8, 15, .78); border: 2px solid rgba(255, 255, 255, .16); border-radius: 18px;
+  text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s ease;
+}
+.guide.is-on { opacity: .68; }
+.guide--vote { top: auto; bottom: 26px; left: 28px; transform: none; z-index: 5; max-width: 370px; text-align: left; }
+.guide--vote .guide__l2 { white-space: normal; }
+.guide__l1 { font: 22px/1.3 var(--font-title); color: var(--gold); white-space: nowrap; }
+.guide__l2 { font: 900 16px/1.35 var(--font-body); color: var(--ink); white-space: nowrap; }
+.guide__l1:empty, .guide__l2:empty { display: none; }
+
+.actimer { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 250px; }
+.actimer[hidden] { display: none; }
+.actimer__bar { flex: 1; height: 14px; border-radius: 8px; overflow: hidden; background: var(--panel-2); border: 2px solid var(--line); }
+.actimer__bar span { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: left; }
+.actimer b { font: 22px/1 var(--font-title); font-weight: 400; min-width: 34px; text-align: right; color: var(--ink); }
+.actimer.is-urgent b { color: var(--alarm); animation: fx-urgent .6s ease-in-out infinite; }
+.actimer.is-urgent .actimer__bar span { background: var(--alarm); }
+.quick__timer.is-urgent { animation: fx-urgent .6s ease-in-out infinite; }
+.quick__timer.is-urgent span { color: var(--alarm); }
+@keyframes fx-urgent { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+.gear--face { background: #2b3260; color: var(--gold); align-content: center; gap: 4px; }
+.gear--face .gear__icon { opacity: .9; }
+.gear--face .gear__name { color: var(--ink); }
+.gear--face .gear__text { color: var(--muted); }
+
+.chip--empty { background: transparent; color: var(--muted); border: 2px dashed rgba(179, 185, 220, .55); box-shadow: none; font-weight: 500; font-size: 15px; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .guide { transition: none; }
+  .actimer.is-urgent b, .quick__timer.is-urgent { animation: none; }
+}
+
+/* 내 차례 카드 처리 칸: 타이머 막대가 들어가도록 버튼을 낮춤 */
+.me__actions { gap: 6px; }
+.me__actions [data-state="placed"] { gap: 16px; }
+.me__actions [data-state="placed"] > div:last-child { gap: 6px !important; }
+.me__actions [data-state="placed"] .btn { height: 46px; font-size: 20px; }
+.gear--face { padding: 4px; }
+.gear--face .gear__text { white-space: nowrap; }

@@ -562,8 +562,106 @@
     $$('.quick:not([hidden]) [data-quick-timer]', SCR.game).forEach((q) => {
       q.style.setProperty('--t', Math.max(0, Math.min(1, left / total)));
       $('span', q).textContent = secs;
+      q.classList.toggle('is-urgent', secs <= 3 && secs > 0 && !latest.paused && left > 0 && latest.msToOpen() <= 0);
     });
+    updateActTimer(v, left, total, secs);
+    updateGuide();
   }, 150);
+
+  /* 내 결정 창 타이머: 행동 영역 아래 막대 + 숫자, 마지막 3초는 빨강 */
+  function myDecisionNow(v) {
+    if (SPECTATE || !v) return false;
+    if (v.phase === 'turn') return v.turn === v.seat && v.legal.some((a) => a.t === 'draw');
+    if (v.phase === 'place') return v.drawnBy === v.seat;
+    if (v.phase === 'vote') return !v.me.vote && voteSentAct !== v.act;
+    return false;
+  }
+  function updateActTimer(v, left, total, secs) {
+    const scr = cur === 'vote' ? SCR.vote : SCR.game;
+    $$('[data-actimer]').forEach((el) => {
+      const mine = el.closest('.stage') === scr;
+      const on = mine && (cur === 'game' || cur === 'vote') && myDecisionNow(v) && latest.msToOpen() <= 0;
+      if (el.hidden === on) el.hidden = !on;
+      if (!on) return;
+      $('span', el).style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / total)) + ')';
+      $('b', el).textContent = secs;
+      el.classList.toggle('is-urgent', secs <= 3 && secs > 0 && !latest.paused);
+    });
+  }
+
+  /* ═════════ 안내 띠: 내가 지금 할 일 한두 줄 ═════════ */
+  let guideOn = true;
+  try { guideOn = localStorage.getItem('trio-guide') !== '0'; } catch (e) { guideOn = true; }
+  function syncGuideBtn() {
+    $$('[data-guide-toggle]').forEach((b) => { b.setAttribute('aria-pressed', guideOn ? 'true' : 'false'); });
+  }
+  syncGuideBtn();
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-guide-toggle]')) return;
+    guideOn = !guideOn;
+    try { localStorage.setItem('trio-guide', guideOn ? '1' : '0'); } catch (err) { /* 무시 */ }
+    syncGuideBtn();
+    updateGuide();
+  });
+  /* 문구 [첫 줄, 둘째 줄] 또는 null(숨김) */
+  function guideLines() {
+    const v = latest && latest.v;
+    if (!v || SPECTATE || !guideOn || coachOpen) return null;
+    const g = SCR.game;
+    const modal = ['[data-gear-menu]', '[data-frisk]'].some((q) => { const el = $(q, g); return el && !el.hidden; });
+    if (cur === 'vote' && v.phase === 'vote') {
+      if (v.me.vote || voteSentAct === v.act) return ['확정 완료', '다른 둘 대기'];
+      return ['손 고르고 확정', '🖐 나눔 · ✊ 챙김 · 표에서 내 몫 확인'];
+    }
+    if (cur !== 'game' || modal) return null;
+    const me = v.seat;
+    const maxCard = meta && meta.pocketMaxCard != null ? meta.pocketMaxCard : CFG.pocketMaxCard;
+    const opened = latest.msToOpen() <= 0;
+    if (v.phase === 'turn') {
+      if (v.turn === me) {
+        if (!v.legal.some((a) => a.t === 'draw')) return null;
+        return v.noEscape ? ['버티기 당함', '한 장 더 뽑기'] : ['뽑기 = 돈 또는 경보', '탈출 = 지금 가방 나누기 투표'];
+      }
+      return [nameOf(v.turn) + ' 차례', '반응 버튼으로 부추기기 · 말리기'];
+    }
+    if (v.phase === 'place') {
+      if (v.drawnBy === me) {
+        const canP = v.legal.some((a) => a.t === 'place' && a.to === 'pocket');
+        return ['카드 누르고 금액 확인', canP ? '가방 = 모두 몫 · 주머니 = 내 몫(비밀 · ' + maxCard + ' 이하)' : (maxCard != null && v.me.drawn > maxCard ? maxCard + ' 초과 · 가방만 가능' : '주머니 가득 · 가방만 가능')];
+      }
+      return [nameOf(v.drawnBy) + ' 카드 처리 중', '가방 · 주머니 선택 대기'];
+    }
+    if (v.phase === 'alarm') {
+      if (v.drawnBy === me) return opened ? ['테이프 = 이 경보 무효', '없으면 받아들임'] : ['경보 발동', '곧 테이프 선택'];
+      return [nameOf(v.drawnBy) + ' 경보 확인 중', '테이프로 무효 가능'];
+    }
+    if (v.phase === 'hold') {
+      if (v.hold.escaper === me) return ['탈출 선언', '버티기 대기 · 막히면 한 장 더 뽑기'];
+      return opened ? ['버티기 = 탈출 막기', '없으면 대기'] : [nameOf(v.hold.escaper) + ' 탈출 선언', '곧 버티기 창'];
+    }
+    return null;
+  }
+  function updateGuide() {
+    const lines = guideLines();
+    $$('[data-guide]').forEach((el) => {
+      const mine = el.closest('.stage') === (cur === 'vote' ? SCR.vote : SCR.game);
+      const key = lines && mine ? lines.join('|') : '';
+      if (el.dataset.key === key) return;
+      el.dataset.key = key;
+      clearTimeout(el._gt);
+      if (!key) { el.classList.remove('is-on'); return; }
+      /* 문구가 바뀌면 잠깐 흐려졌다가 새 문구로 */
+      const fill = () => {
+        $('.guide__l1', el).textContent = lines[0];
+        $('.guide__l2', el).textContent = lines[1] || '';
+        el.classList.add('is-on');
+      };
+      if (el.classList.contains('is-on')) {
+        el.classList.remove('is-on');
+        el._gt = setTimeout(fill, 200);
+      } else fill();
+    });
+  }
 
   /* ═════════ S3 막 진행 ═════════ */
   function logLine(e) {
@@ -689,10 +787,13 @@
     $('[data-gear-body]', scr).innerHTML = v.me.gear.map((g) =>
       '<div class="gear gear--front' + (g.used ? ' is-used' : '') + '"><div class="gear__icon">' + (GEAR_ICON[g.type] || '?') + '</div><div class="gear__name">' +
       esc(gi[g.type] ? gi[g.type].name : g.type) + '</div><div class="gear__text">' + esc(gi[g.type] ? gi[g.type].text : '') + '</div></div>').join('');
+    $('[data-gear-cover]', scr).innerHTML = v.me.gear.map((g) =>
+      '<div class="gear gear--face' + (g.used ? ' is-used' : '') + '"><div class="gear__icon">🎴</div><div class="gear__name">장비</div><div class="gear__text">' + (v.me.gear.length > 2 ? '눌러 보기' : '누르고 보기') + '</div></div>').join('');
     const usable = v.legal.some((a) => a.t === 'gear' && v.me.gear[a.slot] && (v.me.gear[a.slot].type === 'tap' || v.me.gear[a.slot].type === 'frisk'));
     $('[data-act="gear-menu"]', scr).disabled = SPECTATE || !usable;
     const pc = $('[data-pocket-cover]', scr);
     pc.textContent = v.me.pocket.length ? v.me.pocket.length + '장' : '비어 있음';
+    pc.classList.toggle('chip--empty', !v.me.pocket.length);
     $('[data-pocket-body]', scr).innerHTML = v.me.pocket.length ? v.me.pocket.map((c) => '<span class="chip">' + fmt(c) + '</span>').join('') : '<span class="chip">—</span>';
 
     /* 행동 영역 */

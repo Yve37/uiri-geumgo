@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>의리 금고</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div class="too-narrow">창이 너무 작음 · 640×360 이상</div>
@@ -99,6 +99,7 @@
     <div class="topbar__group" data-spectate hidden>관전</div>
     <div class="topbar__timer" data-timer>⏱ -</div>
     <button class="icon-btn" data-act="quit" title="그만하기" hidden>⏏</button>
+    <button class="icon-btn icon-btn--text" data-guide-toggle title="안내 띠 켜기/끄기" aria-pressed="true">안내</button>
     <button class="icon-btn" data-help title="한 장 규칙">?</button>
     <button class="icon-btn" data-sound title="소리">🔊</button>
   </header>
@@ -109,6 +110,7 @@
   </aside>
 
   <main class="vault">
+    <div class="guide" data-guide aria-hidden="true"><div class="guide__l1"></div><div class="guide__l2"></div></div>
     <div class="vault__door">
       <span class="vault__bolt" style="top:12px;left:141px"></span>
       <span class="vault__bolt" style="bottom:12px;left:141px"></span>
@@ -150,7 +152,7 @@
     <div class="me__block">
       <div class="me__label">장비 2 · 누르고 있는 동안 보기 <button class="btn btn--sm gear-use" data-act="gear-menu" disabled>장비 사용</button></div>
       <div class="peek" data-peek tabindex="0" style="height:112px">
-        <div class="peek__cover"><div class="gear"></div><div class="gear"></div></div>
+        <div class="peek__cover" data-gear-cover><div class="gear gear--face"><div class="gear__icon">🎴</div><div class="gear__name">장비</div><div class="gear__text">누르고 보기</div></div><div class="gear gear--face"><div class="gear__icon">🎴</div><div class="gear__name">장비</div><div class="gear__text">누르고 보기</div></div></div>
         <div class="peek__body" style="display:flex;gap:8px" data-gear-body></div>
       </div>
     </div>
@@ -185,12 +187,13 @@
           </div>
         </div>
       </div>
+      <div class="actimer" data-actimer hidden><div class="actimer__bar"><span></span></div><b>0</b></div>
     </div>
 
     <div class="me__block">
       <div class="me__label">내 주머니 · 막당 1장 · 300 이하</div>
       <div class="peek" data-peek tabindex="0" style="height:80px">
-        <div class="peek__cover"><span class="chip chip--back" data-pocket-cover>비어 있음</span></div>
+        <div class="peek__cover"><span class="chip chip--back chip--empty" data-pocket-cover>비어 있음</span></div>
         <div class="peek__body" style="display:flex;align-items:center;gap:6px" data-pocket-body></div>
       </div>
     </div>
@@ -255,11 +258,13 @@
     <div class="topbar__group">1 나눔 · 2 챙김 · 확정 뒤 변경 불가</div>
     <div class="topbar__spacer"></div>
     <div class="topbar__timer" data-timer>⏱ -</div>
+    <button class="icon-btn icon-btn--text" data-guide-toggle title="안내 띠 켜기/끄기" aria-pressed="true">안내</button>
     <button class="icon-btn" data-help title="한 장 규칙">?</button>
     <button class="icon-btn" data-sound title="소리">🔊</button>
   </header>
   <div class="vote">
     <div class="vote__scene">
+      <div class="guide guide--vote" data-guide aria-hidden="true"><div class="guide__l1"></div><div class="guide__l2"></div></div>
       <div class="vote__moon"></div>
       <div class="vote__bag-total">
         <div class="bag__mult" data-vote-formula>-</div>
@@ -292,6 +297,7 @@
           <button class="btn" data-act="cycle">손 바꾸기</button>
           <button class="btn btn--gold" data-act="confirm">확정</button>
           <div class="me__hint" data-vote-note>미확정 · 시간 끝나면 자동 나눔</div>
+          <div class="actimer" data-actimer hidden><div class="actimer__bar"><span></span></div><b>0</b></div>
         </div>
       </div>
     </div>
@@ -497,12 +503,12 @@
 </div>
 </div>
 
-<script src="config.js?v=14"></script>
-<script src="rules.js?v=14"></script>
-<script src="net.js?v=14"></script>
-<script src="host.js?v=14"></script>
-<script src="npc.js?v=14"></script>
-<script src="campaign.js?v=14"></script>
-<script src="ui.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="rules.js?v=15"></script>
+<script src="net.js?v=15"></script>
+<script src="host.js?v=15"></script>
+<script src="npc.js?v=15"></script>
+<script src="campaign.js?v=15"></script>
+<script src="ui.js?v=15"></script>
 </body>
 </html>
