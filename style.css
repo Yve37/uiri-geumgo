@@ -327,7 +327,7 @@ body {
   box-shadow: var(--drop); padding: 10px 12px;
 }
 .payout__title { font: 900 15px var(--font-body); margin-bottom: 6px; }
-.payout__row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 8px; margin: 5px 0; }
+.payout__row { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 8px; margin: 5px 0; }
 .payout__hands { font-size: 14px; letter-spacing: -2px; }
 .payout__bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; border: 2px solid var(--line); }
 .payout__bar span { display: block; height: 100%; border-right: 2px solid var(--line); }
@@ -912,7 +912,7 @@ body {
 .rule-step__text { font-size: 14px; line-height: 1.4; color: var(--muted); }
 .rule-step__text b { display: block; font: 900 18px var(--font-body); font-weight: 400; color: var(--ink); margin-bottom: 2px; }
 .rules-sheet__table { background: rgba(7, 8, 15, .35); border-radius: 12px; padding: 8px 14px; }
-.rules-sheet__table .payout__row { grid-template-columns: 70px 1fr 190px; }
+.rules-sheet__table .payout__row { grid-template-columns: 82px 1fr 190px; }
 .rules-sheet__cap { font-size: 14px; color: var(--muted); font-weight: 700; }
 .rules-sheet__foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; font-weight: 700; }
 
@@ -1664,7 +1664,10 @@ body {
 .rule-step__pic .ic { width: 40px; height: 40px; }
 .rule-step--alarm .rule-step__pic .ic { width: 30px; height: 30px; margin-right: -6px; }
 .payout__hands { display: inline-flex; letter-spacing: 0; }
-.payout__hands .ic { width: 18px; height: 18px; margin-right: -2px; }
+/* 작은 손은 모양만으로 구분이 어려워 막대와 같은 색 원판을 깐다: 나눔 초록, 챙김 금색 */
+.payout__hands { gap: 2px; }
+.payout__hands .ic { width: 24px; height: 24px; padding: 2px; border-radius: 50%; border: 2px solid var(--line); background: var(--ok); }
+.payout__hands .ic--take { background: var(--gold); }
 .share-grid__rowhead .ic { width: 26px; height: 26px; }
 .act-row__hand .ic { width: 28px; height: 28px; }
 .host-lost__icon .ic { width: 60px; height: 60px; }

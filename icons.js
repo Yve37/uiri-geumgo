@@ -127,12 +127,16 @@
         SH('M41.5 30 V37.5 C41.5 39.5 40.3 40.5 38.5 40.5 C40.5 38.5 41 34.5 41.5 30 Z') +
         HI(8.5, 29, 1.5, 3.4, 0);
     },
-    /* 접착 테이프: 구멍 큰 롤 + 늘어진 끝 */
+    /* 접착 테이프: X자로 붙인 테이프 두 줄(돋보기와 실루엣이 겹치지 않게) */
     tape: function () {
-      return P('M19 29 H38 L44 31.5 L40.5 34.5 L44 37.5 L38 40 H19 Z', '#d7dde8') +
-        Ci(19, 20, 15.5, '#d7dde8') + Ci(19, 20, 10.5, C.steel) + Ci(19, 20, 7, C.panel) +
-        SH('M32.5 25 C30 31.5 25 35 19 35.3 C25.5 33 30 29.5 32.5 25 Z') +
-        HI(10.5, 14, 1.8, 3.8, 40);
+      var a = 'M10 11 L38 37', b = 'M38 11 L10 37';
+      function strip(d) {
+        return '<path d="' + d + '" stroke="' + K + '" stroke-width="17" stroke-linecap="butt"/>' +
+          '<path d="' + d + '" stroke="#e9dcae" stroke-width="11" stroke-linecap="butt"/>';
+      }
+      return strip(b) + strip(a) +
+        '<path d="M15 15.6 L33 32.4" stroke="#fff6dc" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '<path d="M33.5 15.2 L28 20.3 M19.5 28.1 L14.5 32.8" stroke="#c9b676" stroke-width="3" stroke-linecap="round" fill="none"/>';
     },
     /* 몸수색: 돋보기 */
     frisk: function () {
