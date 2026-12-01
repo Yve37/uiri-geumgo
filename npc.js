@@ -72,11 +72,11 @@
     sayShow: [1500, 2500]
   };
   var INFO = {
-    teolbo: { name: '털보', animal: '곰', trait: '의리파', hint: '말이 없어지면 조심', icon: '🐻' },
-    kongal: { name: '콩알', animal: '다람쥐', trait: '겁쟁이', hint: '말끝이 늘어지면…', icon: '🐿️' },
-    yeosi: { name: '여시', animal: '여우', trait: '여우', hint: '말끝에 뭔가 붙는다', icon: '🦊' },
-    dolsoe: { name: '돌쇠', animal: '멧돼지', trait: '도박꾼', hint: '본인도 모름', icon: '🐗' },
-    bueong: { name: '부엉', animal: '올빼미', trait: '계산꾼', hint: '숫자는 늘 사실', icon: '🦉' }
+    teolbo: { name: '털보', animal: '곰', trait: '의리파', hint: '말이 없어지면 조심', icon: 'bear' },
+    kongal: { name: '콩알', animal: '다람쥐', trait: '겁쟁이', hint: '말끝이 늘어지면…', icon: 'squirrel' },
+    yeosi: { name: '여시', animal: '여우', trait: '여우', hint: '말끝에 뭔가 붙는다', icon: 'fox' },
+    dolsoe: { name: '돌쇠', animal: '멧돼지', trait: '도박꾼', hint: '본인도 모름', icon: 'boar' },
+    bueong: { name: '부엉', animal: '올빼미', trait: '계산꾼', hint: '숫자는 늘 사실', icon: 'owl' }
   };
   var NPC_IDS = ['teolbo', 'kongal', 'yeosi', 'dolsoe', 'bueong'];
 

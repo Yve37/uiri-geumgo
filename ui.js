@@ -21,7 +21,13 @@
   const SPEED = Math.max(0.1, Math.min(50, +Q.get('speed') || 1));
   const G = window.Game;
   const CFG = window.TrioConfig;
-  const GEAR_ICON = { tap: '🎧', tape: '🩹', frisk: '🔍', hold: '🧱', dbl: '👖' };
+  /* 아이콘(icons.js): IC(이름) = SVG 문자열. GEAR_ICON = 장비 종류 → 아이콘 이름 */
+  const ICONS = window.TrioIcons;
+  const IC = (n, cls) => (ICONS ? ICONS.svg(n, cls ? { cls: cls } : null) : '');
+  const GEAR_ICON = { tap: 'tap', tape: 'tape', frisk: 'frisk', hold: 'hold', dbl: 'pocket' };
+  const GIC = (t) => IC(GEAR_ICON[t] || 'help');
+  /* 글자 안의 [이름] 표시를 아이콘으로 (나머지는 이스케이프) */
+  const icText = (t) => esc(t).replace(/\[([a-zA-Z]+)\]/g, (m, n) => IC(n) || m);
   const ENDNAME = ['의리 만세', '외로운 배신자', '배신자 둘, 정직 하나', '전원 배신'];
   const POS = ['왼쪽', '가운데', '오른쪽'];
   /* 결과 공개 뒤 다음 입력까지(방장 기준). 결과 컷이 끝날 시간 */
@@ -139,13 +145,13 @@
   function chordForResult(kind) {
     sfx('chord', { kind: kind, note: LOCAL || mySeat == null ? null : mySeat });
   }
-  $$('[data-sound]').forEach((b) => { b.textContent = soundOn ? '🔊' : '🔇'; });
+  $$('[data-sound]').forEach((b) => { b.innerHTML = IC(soundOn ? 'soundOn' : 'soundOff'); });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sound]');
     if (!b) return;
     soundOn = !soundOn;
     try { localStorage.setItem('trio-sound', soundOn ? '1' : '0'); } catch (err) { /* 무시 */ }
-    $$('[data-sound]').forEach((x) => { x.textContent = soundOn ? '🔊' : '🔇'; });
+    $$('[data-sound]').forEach((x) => { x.innerHTML = IC(soundOn ? 'soundOn' : 'soundOff'); });
   });
   document.addEventListener('pointerdown', () => { try { ctx(); } catch (e) { /* 무시 */ } }, { once: true });
 
@@ -171,7 +177,7 @@
   function banner(screen, text, kind, ms) {
     const b = document.createElement('div');
     b.className = 'banner fx-drop' + (kind ? ' banner--' + kind : '');
-    b.textContent = text;
+    b.innerHTML = icText(text);
     screen.appendChild(b);
     if (ms) setTimeout(() => b.remove(), ms);
     return b;
@@ -226,7 +232,8 @@
   function payoutRowsHtml(withCaps) {
     const pt = payTableNow();
     const caps = ['셋 다 나눔 · 보너스', '외로운 배신자', '정직 하나 승', '전원 배신 · 주머니 몰수'];
-    const hands = ['🖐🖐🖐', '✊🖐🖐', '✊✊🖐', '✊✊✊'];
+    const S = IC('share'), T = IC('take');
+    const hands = [S + S + S, T + S + S, T + T + S, T + T + T];
     let h = '';
     for (let k = 0; k <= 3; k++) {
       const row = pt[k];
@@ -247,7 +254,7 @@
     const gi = (meta && meta.gearInfo) || CFG.gearInfo;
     const types = [];
     CFG.gearDeck.forEach((t) => { if (types.indexOf(t) < 0) types.push(t); });
-    $('[data-rules-gear]').innerHTML = types.map((t) => '<div class="rule-gear"><span class="rule-gear__icon">' + (GEAR_ICON[t] || '?') + '</span><span class="rule-gear__name">' +
+    $('[data-rules-gear]').innerHTML = types.map((t) => '<div class="rule-gear"><span class="rule-gear__icon">' + GIC(t) + '</span><span class="rule-gear__name">' +
       esc(gi[t] ? gi[t].name : t) + '</span><span class="rule-gear__text">' + esc(gi[t] ? gi[t].text : '') + '</span></div>').join('');
   }
   /* 금고 종류(C) 이름표 한 줄: 보통 금고는 표시 안 함 */
@@ -376,9 +383,9 @@
         '<div class="chair__pos">' + POS[i] + ' 자리</div>' +
         '<div class="mask mask--p' + i + ' mask--lg"></div>' +
         '<div class="chair__name">' + (s ? esc(s.name) + (isMe ? ' (나)' : '') : '빈 자리') + '</div>' +
-        (s ? '<div class="chair__state ' + (s.connected ? 'is-ok' : '') + '">' + (s.connected ? '✔ 착석' : '📵 연결 끊김') + '</div>'
+        (s ? '<div class="chair__state ' + (s.connected ? 'is-ok' : '') + '">' + (s.connected ? IC('check') + ' 착석' : IC('offline') + ' 연결 끊김') + '</div>'
           : (l.started ? '' : '<button class="btn btn--sm" data-sit="' + i + '">여기 앉기</button>')) +
-        (s && s.host ? '<div class="chair__crown" title="방장">🔑</div>' : '');
+        (s && s.host ? '<div class="chair__crown" title="방장">' + IC('key') + '</div>' : '');
       box.appendChild(el);
     });
     const start = $('[data-room-start]');
@@ -519,7 +526,7 @@
         else toast(nameOf(e.seat) + ' · 주머니 +1');
         break;
       case 'escape': if (cur === 'game') banner(scr, nameOf(e.seat) + ' · 탈출 선언', null, 1100); break;
-      case 'hold': if (cur === 'game') banner(scr, '🧱 ' + nameOf(e.seat) + ' · 버티기', 'ok', 1600); break;
+      case 'hold': if (cur === 'game') banner(scr, '[hold] ' + nameOf(e.seat) + ' · 버티기', 'ok', 1600); break;
       case 'gear': {
         const gi = (meta && meta.gearInfo) || CFG.gearInfo;
         const gname = gi[e.gear] ? gi[e.gear].name : e.gear;
@@ -556,19 +563,27 @@
     const left = latest.msLeft();
     const total = latest.msTotal || (v.time || 1) * 1000;
     const secs = Math.ceil(left / 1000);
-    $$('[data-timer]').forEach((t) => { t.textContent = v.phase === 'over' ? '⏱ -' : (latest.paused ? '⏸ ' + secs : '⏱ ' + secs); });
+    $$('[data-timer]').forEach((t) => {
+      const n = $('[data-timer-n]', t);
+      if (n) n.textContent = v.phase === 'over' ? '-' : (latest.paused ? '정지 ' + secs : String(secs));
+      const run = v.phase !== 'over' && !latest.paused && left > 0;
+      t.classList.toggle('is-warn', run && secs <= 10 && secs > 5);
+      t.classList.toggle('is-urgent', run && secs <= 5 && secs > 0);
+    });
     const bar = $('[data-timebar]', SCR.game);
     if (bar) bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / total)) + ')';
     $$('.quick:not([hidden]) [data-quick-timer]', SCR.game).forEach((q) => {
       q.style.setProperty('--t', Math.max(0, Math.min(1, left / total)));
       $('span', q).textContent = secs;
-      q.classList.toggle('is-urgent', secs <= 3 && secs > 0 && !latest.paused && left > 0 && latest.msToOpen() <= 0);
+      const qrun = !latest.paused && left > 0 && latest.msToOpen() <= 0;
+      q.classList.toggle('is-warn', qrun && secs <= 10 && secs > 5);
+      q.classList.toggle('is-urgent', qrun && secs <= 5 && secs > 0);
     });
     updateActTimer(v, left, total, secs);
     updateGuide();
   }, 150);
 
-  /* 내 결정 창 타이머: 행동 영역 아래 막대 + 숫자, 마지막 3초는 빨강 */
+  /* 내 결정 창 타이머: 행동 영역 아래 막대 + 숫자, 10초부터 호박색, 5초부터 빨강 */
   function myDecisionNow(v) {
     if (SPECTATE || !v) return false;
     if (v.phase === 'turn') return v.turn === v.seat && v.legal.some((a) => a.t === 'draw');
@@ -585,7 +600,8 @@
       if (!on) return;
       $('span', el).style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / total)) + ')';
       $('b', el).textContent = secs;
-      el.classList.toggle('is-urgent', secs <= 3 && secs > 0 && !latest.paused);
+      el.classList.toggle('is-warn', secs <= 10 && secs > 5 && !latest.paused);
+      el.classList.toggle('is-urgent', secs <= 5 && secs > 0 && !latest.paused);
     });
   }
 
@@ -611,7 +627,7 @@
     const modal = ['[data-gear-menu]', '[data-frisk]'].some((q) => { const el = $(q, g); return el && !el.hidden; });
     if (cur === 'vote' && v.phase === 'vote') {
       if (v.me.vote || voteSentAct === v.act) return ['확정 완료', '다른 둘 대기'];
-      return ['손 고르고 확정', '🖐 나눔 · ✊ 챙김 · 표에서 내 몫 확인'];
+      return ['나눔 / 챙김 고르기', '[share] 나눔 · [take] 챙김 · 고른 뒤 확정'];
     }
     if (cur !== 'game' || modal) return null;
     const me = v.seat;
@@ -652,8 +668,8 @@
       if (!key) { el.classList.remove('is-on'); return; }
       /* 문구가 바뀌면 잠깐 흐려졌다가 새 문구로 */
       const fill = () => {
-        $('.guide__l1', el).textContent = lines[0];
-        $('.guide__l2', el).textContent = lines[1] || '';
+        $('.guide__l1', el).innerHTML = icText(lines[0]);
+        $('.guide__l2', el).innerHTML = icText(lines[1] || '');
         el.classList.add('is-on');
       };
       if (el.classList.contains('is-on')) {
@@ -675,7 +691,7 @@
       case 'escape': return P(e.seat, '탈출 선언');
       case 'hold': return P(e.seat, '버티기 → ' + nameOf(e.escaper) + ' 탈출 무효');
       case 'gear': return (e.gear === 'tape' || e.gear === 'hold') ? null : P(e.seat, (gi[e.gear] ? gi[e.gear].name : e.gear) + (e.target != null ? ' → ' + nameOf(e.target) : ''));
-      case 'peek': return P(e.seat, '도청 결과 ' + (e.card < 0 ? '🚨' : fmt(e.card)) + ' (나만)');
+      case 'peek': return P(e.seat, '도청 결과 ' + (e.card < 0 ? '경보' : fmt(e.card)) + ' (나만)');
       case 'friskSee': return P(e.seat, '수색 결과 ' + (e.cards.length ? e.cards.map(fmt).join(', ') : '없음') + ' (나만)');
       case 'timeoutPass': return P(e.seat, '자동: 차례 넘김');
       case 'autoEscape': return { dot: 'alarm', who: '자동', text: '무응답 3번 · 탈출' };
@@ -730,7 +746,7 @@
       keepFloating(el, i);
       if (v.me.frisk && v.me.frisk.target === i) {
         const c = v.me.frisk.cards;
-        el.appendChild(peekNote('🔍 수색 결과', c.length ? c.map(fmt).join(', ') : '없음', esc(v.players[i].name) + ' 이번 막 주머니'));
+        el.appendChild(peekNote(IC('frisk') + ' 수색 결과', c.length ? c.map(fmt).join(', ') : '없음', esc(v.players[i].name) + ' 이번 막 주머니'));
       }
     });
 
@@ -744,7 +760,7 @@
     const slot = $('[data-slot]', scr);
     const pile = $('[data-pile]', scr);
     $$('.frisk-note', pile).forEach((x) => x.remove());
-    if (v.me.peek !== null) pile.appendChild(peekNote('🎧 도청 결과', v.me.peek < 0 ? '🚨' : fmt(v.me.peek), '다음 카드'));
+    if (v.me.peek !== null) pile.appendChild(peekNote(IC('tap') + ' 도청 결과', v.me.peek < 0 ? IC('alarm') : fmt(v.me.peek), '다음 카드'));
     const slotKey = v.phase + '|' + v.drawnBy + '|' + v.alarms + '|' + v.act;
     if (slot.dataset.key !== slotKey) {
       slot.dataset.key = slotKey;
@@ -752,7 +768,7 @@
       if (v.phase === 'alarm') {
         const who = v.drawnBy;
         slot.innerHTML = (who !== me ? '<span class="drawing-tag" style="color:var(--p' + who + ')">' + esc(nameOf(who)) + ' · 경보 확인 중</span>' : '') +
-          '<div class="card card--alarm"><div class="card__inner"><div class="card__face card__back"></div><div class="card__face card__front"><div><div class="card__amount">🚨</div><div class="card__label" style="color:#fff">경보</div></div></div></div></div>';
+          '<div class="card card--alarm"><div class="card__inner"><div class="card__face card__back"></div><div class="card__face card__front"><div><div class="card__amount">' + IC('alarm') + '</div><div class="card__label" style="color:#fff">경보</div></div></div></div></div>';
         const c = $('.card', slot);
         setTimeout(() => c.classList.add('is-flip'), 60);
       } else if (v.phase === 'place' && v.drawnBy !== me) {
@@ -785,10 +801,10 @@
     $('[data-my-pocket-count]', scr).textContent = v.me.pocket.length + '장';
     const gi = (meta && meta.gearInfo) || CFG.gearInfo;
     $('[data-gear-body]', scr).innerHTML = v.me.gear.map((g) =>
-      '<div class="gear gear--front' + (g.used ? ' is-used' : '') + '"><div class="gear__icon">' + (GEAR_ICON[g.type] || '?') + '</div><div class="gear__name">' +
+      '<div class="gear gear--front' + (g.used ? ' is-used' : '') + '"><div class="gear__icon">' + GIC(g.type) + '</div><div class="gear__name">' +
       esc(gi[g.type] ? gi[g.type].name : g.type) + '</div><div class="gear__text">' + esc(gi[g.type] ? gi[g.type].text : '') + '</div></div>').join('');
     $('[data-gear-cover]', scr).innerHTML = v.me.gear.map((g) =>
-      '<div class="gear gear--face' + (g.used ? ' is-used' : '') + '"><div class="gear__icon">🎴</div><div class="gear__name">장비</div><div class="gear__text">' + (v.me.gear.length > 2 ? '눌러 보기' : '누르고 보기') + '</div></div>').join('');
+      '<div class="gear gear--face' + (g.used ? ' is-used' : '') + '"><div class="gear__icon">' + IC('gear') + '</div><div class="gear__name">장비</div><div class="gear__text">' + (v.me.gear.length > 2 ? '눌러 보기' : '누르고 보기') + '</div></div>').join('');
     const usable = v.legal.some((a) => a.t === 'gear' && v.me.gear[a.slot] && (v.me.gear[a.slot].type === 'tap' || v.me.gear[a.slot].type === 'frisk'));
     $('[data-act="gear-menu"]', scr).disabled = SPECTATE || !usable;
     const pc = $('[data-pocket-cover]', scr);
@@ -874,10 +890,11 @@
   }
   function lockButtons(el, locked) {
     $$('[data-act]', el).forEach((b) => {
-      if (!b.dataset.label) b.dataset.label = b.textContent;
+      if (!b.dataset.label) b.dataset.label = b.innerHTML;
       b.disabled = locked;
       b.classList.toggle('is-locked', locked);
-      b.textContent = locked ? '결정 완료' : b.dataset.label;
+      const lbl = locked ? '결정 완료' : b.dataset.label;
+      if (b.innerHTML !== lbl) b.innerHTML = lbl;
     });
   }
 
@@ -926,7 +943,7 @@
           t.dataset.useSlot = slot;
           t.dataset.useType = 'frisk';
           t.dataset.useTarget = i;
-          t.innerHTML = '<div class="mask mask--p' + i + holes(v.act) + '"></div><span><span class="frisk-target__name">🔍 ' + esc(v.names[i]) +
+          t.innerHTML = '<div class="mask mask--p' + i + holes(v.act) + '"></div><span><span class="frisk-target__name">' + IC('frisk') + ' ' + esc(v.names[i]) +
             '</span><br><span class="frisk-target__info">몸수색 · 이번 막 주머니 ' + v.players[i].pocketNow + '장</span></span>';
           list.appendChild(t);
         });
@@ -937,7 +954,7 @@
       b.dataset.useSlot = slot;
       b.dataset.useType = g.type;
       b.disabled = !ok;
-      b.innerHTML = '<span style="font-size:40px">' + GEAR_ICON[g.type] + '</span><span><span class="frisk-target__name" style="color:var(--ink)">' + esc(gi[g.type].name) +
+      b.innerHTML = '<span style="font-size:44px;line-height:1">' + GIC(g.type) + '</span><span><span class="frisk-target__name" style="color:var(--ink)">' + esc(gi[g.type].name) +
         '</span><br><span class="frisk-target__info">' + (g.used ? '사용함' : esc(gi[g.type].text) + ' · 나만') + '</span></span>';
       list.appendChild(b);
     });
@@ -984,7 +1001,7 @@
     act(b.dataset.act, b);
   });
 
-  const COACH_LOCKED = ['draw', 'escape', 'bag', 'pocket', 'hold-use', 'hold-pass', 'tape-use', 'tape-accept', 'gear-menu', 'frisk-go', 'cycle', 'confirm'];
+  const COACH_LOCKED = ['draw', 'escape', 'bag', 'pocket', 'hold-use', 'hold-pass', 'tape-use', 'tape-accept', 'gear-menu', 'frisk-go', 'pick-share', 'pick-take', 'confirm'];
   function act(k, el) {
     const v = latest && latest.v;
     if (coachOpen && COACH_LOCKED.indexOf(k) >= 0) return;
@@ -1011,7 +1028,8 @@
           send({ t: 'gear', slot: friskSlot, target: friskTarget });
         }
         break;
-      case 'cycle': setHand(myHand === 'share' ? 'take' : 'share'); break;
+      case 'pick-share': setHand('share'); break;
+      case 'pick-take': setHand('take'); break;
       case 'confirm': confirmVote(); break;
       case 'again': if (solo) soloAgain(); else playAgain(); break;
       default:
@@ -1069,7 +1087,13 @@
     const v = latest && latest.v;
     if (!v || v.phase !== 'vote' || v.me.vote || voteSentAct === v.act || SPECTATE || coachOpen) return;
     myHand = h;
-    $('[data-my-hand]', SCR.vote).textContent = h === 'share' ? '🖐' : '✊';
+    handPicked = true;
+    const hd = $('[data-my-hand]', SCR.vote);
+    hd.innerHTML = IC(h);
+    hd.dataset.h = h;
+    /* 비밀 유지: 두 버튼에 똑같은 눌림 반짝임, 누른 버튼에 남는 표시 없음 */
+    $$('.pick-hand__btn', SCR.vote).forEach((b) => { restart(b, 'fx-press'); b.blur(); });
+    $('[data-vote-note]', SCR.vote).textContent = '골랐음 · 누르고 있는 동안 내 손 보기';
     sfx('tick');
   }
   function confirmVote() {
@@ -1080,39 +1104,43 @@
     renderVote(v);
   }
   let handAct = null;
+  let handPicked = false;
   function renderVote(v) {
     const scr = SCR.vote;
-    if (handAct !== gameNo + ':' + v.act) { handAct = gameNo + ':' + v.act; myHand = 'share'; }
+    if (handAct !== gameNo + ':' + v.act) { handAct = gameNo + ':' + v.act; myHand = 'share'; handPicked = false; }
     const reason = voteReason(v);
     const keep = (meta && meta.policeBagKeep != null) ? meta.policeBagKeep : CFG.policeBagKeep;
     const base = v.bagValue * v.mult * (reason === 'police' ? keep : 1);
     const reasonText = { escape: (escaperOf(v) != null ? nameOf(escaperOf(v)) + ' 탈출 선언' : '탈출 선언'), police: '경찰 뒤 남은 가방', deckout: '카드 소진', idle: '무응답 3번' }[reason] || '';
     $('[data-vote-act]', scr).innerHTML = '탈출 차 <small>막 ' + (v.act + 1) + ' · ' + esc(reasonText) + '</small>';
     $('[data-vote-formula]', scr).textContent = '가방 ' + fmt(v.bagValue) + ' × ' + v.mult + (reason === 'police' ? ' × ' + keep + ' (경찰)' : '');
-    $('[data-vote-bag]', scr).textContent = '💰 ' + fmt(base);
+    $('[data-vote-bag]', scr).innerHTML = IC('money') + '<span>' + fmt(base) + '</span>';
     $('[data-riders]', scr).innerHTML = [0, 1, 2].map((i) => {
       const done = v.players[i].voted;
       const off = !seatConnected(i);
-      return '<div class="rider"><span class="rider__status' + (done ? ' is-done' : (off ? ' is-off' : '')) + '">' + (done ? '👍 결정' : (off ? '📵 자동' : '고민 중')) + '</span>' +
+      return '<div class="rider"><span class="rider__status' + (done ? ' is-done' : (off ? ' is-off' : '')) + '">' + (done ? IC('thumb') + ' 결정' : (off ? IC('offline') + ' 자동' : '고민 중')) + '</span>' +
         '<div class="mask mask--p' + i + ' mask--lg' + holes(v.act) + '"></div></div>';
     }).join('');
     const pt = payTableNow();
     const cells = ['', '아무도 안 챙김', '1명 챙김', '2명 챙김'].map((t, k) => k ? '<div class="share-grid__head">' + t + '</div>' : '<div></div>').join('') +
-      '<div class="share-grid__rowhead">🖐 나눔</div>' +
+      '<div class="share-grid__rowhead">' + IC('share') + ' 나눔</div>' +
       [0, 1, 2].map((k) => '<div class="share-grid__cell" title="' + pt[k].share + '">' + fmt(r10(base * pt[k].share)) + '<small>' + ['의리 만세', '당함', '착하게 살자'][k] + '</small></div>').join('') +
-      '<div class="share-grid__rowhead">✊ 챙김</div>' +
+      '<div class="share-grid__rowhead">' + IC('take') + ' 챙김</div>' +
       [0, 1, 2].map((k) => '<div class="share-grid__cell" title="' + pt[k + 1].take + '">' + fmt(r10(base * pt[k + 1].take)) + '<small>' + ['외로운 배신자', '줄다리기', pt[3].losePockets ? '전원 배신 · 주머니 몰수' : '전원 배신'][k] + '</small></div>').join('');
     $('[data-share-grid]', scr).innerHTML = cells;
     const locked = SPECTATE || !!v.me.vote || voteSentAct === v.act;
     $$('[data-act]', scr).forEach((b) => {
-      if (!b.dataset.label) b.dataset.label = b.textContent;
       b.disabled = locked;
       b.classList.toggle('is-locked', locked);
-      b.textContent = locked ? '결정 완료' : b.dataset.label;
+      if (b.dataset.act !== 'confirm') return;
+      if (!b.dataset.label) b.dataset.label = b.innerHTML;
+      const lbl = locked ? '결정 완료' : b.dataset.label;
+      if (b.innerHTML !== lbl) b.innerHTML = lbl;
     });
-    if (!locked) $('[data-my-hand]', scr).textContent = myHand === 'share' ? '🖐' : '✊';
+    const hd = $('[data-my-hand]', scr);
+    if (!locked && hd.dataset.h !== myHand) { hd.dataset.h = myHand; hd.innerHTML = IC(myHand); }
     $('[data-my-hand]', scr).className = 'hand hand--p' + v.seat;
-    $('[data-vote-note]', scr).textContent = SPECTATE ? '관전' : (locked ? '결정 완료 · 다른 둘 대기' : '미확정 · 시간 끝나면 자동 나눔');
+    $('[data-vote-note]', scr).textContent = SPECTATE ? '관전' : (locked ? '결정 완료 · 다른 둘 대기' : (handPicked ? '골랐음 · 누르고 있는 동안 내 손 보기' : '아직 안 고름 · 시간 끝나면 자동 나눔'));
   }
 
   /* ═════════ S5 막 결과 · 경찰 ═════════ */
@@ -1263,7 +1291,7 @@
     await countdown(res, at);
     $$('[data-hand]', res).forEach((h) => {
       const i = +h.dataset.hand;
-      h.textContent = e.votes[i] === 'share' ? '🖐' : '✊';
+      h.innerHTML = IC(e.votes[i] === 'share' ? 'share' : 'take');
       h.classList.toggle('is-take', e.votes[i] === 'take');
       h.classList.remove('is-hidden');
     });
@@ -1287,7 +1315,7 @@
       e.votes.forEach((h, i) => {
         if (h !== 'share') return;
         const s = document.createElement('div');
-        s.className = 'sweat'; s.textContent = '💧';
+        s.className = 'sweat'; s.innerHTML = IC('drop');
         $('[data-hand="' + i + '"]', res).appendChild(s);
       });
       await wait(650);
@@ -1320,7 +1348,7 @@
         const p = centerIn(res, h);
         for (let k = 0; k < 3; k++) {
           const ht = document.createElement('div');
-          ht.className = 'heart'; ht.textContent = '❤';
+          ht.className = 'heart'; ht.innerHTML = IC('heart');
           ht.style.color = 'var(--p' + i + ')';
           ht.style.left = (p.x - 36 + k * 16) + 'px';
           ht.style.top = (p.y - 110) + 'px';
@@ -1448,7 +1476,7 @@
         : '<span class="act-card__end">' + (takers >= 0 ? ENDNAME[takers] : '') + '</span>';
       let rows = '';
       [0, 1, 2].forEach((i) => {
-        const hand = h.votes ? (h.votes[i] === 'share' ? '🖐' : '✊') : '🚓';
+        const hand = h.votes ? IC(h.votes[i] === 'share' ? 'share' : 'take') : IC('cop');
         const pv = h.pocketVals[i] || [];
         let chip = '<span></span>';
         if (pv.length) {
@@ -1545,8 +1573,9 @@
   const NPCM = window.TrioNPC;
   const CAMP = window.TrioCampaign;
   const NPC_ANIMAL = { teolbo: 'bear', kongal: 'squirrel', yeosi: 'fox', dolsoe: 'boar', bueong: 'owl' };
-  const NPC_PROP = { teolbo: '🍯', kongal: '🌰', yeosi: '🌸', dolsoe: '🎲', bueong: '🎓' };
-  const NPC_KIND = { teolbo: '🐻 의리파', kongal: '🐿️ 겁쟁이', yeosi: '🦊 여우', dolsoe: '🐗 도박꾼', bueong: '🦉 계산꾼' };
+  const NPC_PROP = { teolbo: 'honey', kongal: 'acorn', yeosi: 'flower', dolsoe: 'dice', bueong: 'gradcap' };
+  /* 동물은 얼굴 그림(npcHTML)이 보여 주므로 성격만 */
+  const NPC_KIND = { teolbo: '의리파', kongal: '겁쟁이', yeosi: '여우', dolsoe: '도박꾼', bueong: '계산꾼' };
   const NPC_LINE = { teolbo: '배신은 용서 못 함 · 당하면 꼭 갚음', kongal: '경보 소리에 제일 먼저 도망', yeosi: '큰돈 앞에서 손이 미끄러짐', dolsoe: '투표는 동전 던지기', bueong: '모든 것을 확률로 계산' };
   const NPC_QUOTE = { teolbo: '"곰은 거짓말 안 해."', kongal: '"심장 떨어져…"', yeosi: '"난 언제나 의리지♡"', dolsoe: '"가즈아!"', bueong: '"확률대로일세."' };
   /* 말버릇 힌트: 쉬움(정확도 100%)은 답 그대로, 보통부터 반만(09 4-2) */
@@ -1570,7 +1599,7 @@
     return '<div class="npc npc--' + k + (seat != null ? ' npc--p' + seat : '') + (face ? ' is-' + face : '') + '" style="--sz:' + sz + 'px">' +
       '<div class="npc__face"><div class="npc__band"><i class="npc__eye"></i><i class="npc__eye"></i></div>' +
       '<div class="npc__snout"><i class="npc__mouth"></i></div></div>' +
-      '<span class="npc__prop">' + (NPC_PROP[id] || '') + '</span><span class="npc__sweat">💧</span></div>';
+      '<span class="npc__prop">' + (NPC_PROP[id] ? IC(NPC_PROP[id]) : '') + '</span><span class="npc__sweat">' + IC('drop') + '</span></div>';
   }
   function npcName(id) { return NPCM && NPCM.INFO[id] ? NPCM.INFO[id].name : id; }
 
@@ -1636,7 +1665,7 @@
   function reactPop(seat, kind) {
     const p2 = document.createElement('div');
     p2.className = 'react-pop react-pop--' + kind;
-    p2.textContent = kind === 'fire' ? '🔥 한 장 더!' : '✋ 그만!';
+    p2.innerHTML = kind === 'fire' ? IC('fire') + ' 한 장 더!' : IC('stop') + ' 그만!';
     addFloating(seat, p2, 1700);
   }
   function reactTick(target, kind) {
@@ -1645,7 +1674,7 @@
     if (!nm) return;
     const t = document.createElement('span');
     t.className = 'react-tick';
-    t.textContent = kind === 'fire' ? '🔥' : '✋';
+    t.innerHTML = IC(kind === 'fire' ? 'fire' : 'stop');
     nm.appendChild(t);
     setTimeout(() => t.remove(), 1600);
   }
@@ -1677,7 +1706,7 @@
   }
   /* 로그에 반응 줄 섞기: 반응이 일어난 시점의 마지막 로그 뒤에 */
   function reactLines(v) {
-    return reactLog.filter((r) => r.game === gameNo).map((r) => ({ seq: r.seq + 0.5, line: { dot: 'p' + r.seat, who: nameOf(r.seat), text: (r.kind === 'fire' ? '🔥' : '✋') + ' → ' + nameOf(r.target) } }));
+    return reactLog.filter((r) => r.game === gameNo).map((r) => ({ seq: r.seq + 0.5, line: { dot: 'p' + r.seat, who: nameOf(r.seat), text: (r.kind === 'fire' ? '부추김' : '말림') + ' → ' + nameOf(r.target) } }));
   }
   function renderReactSummary(v) {
     const mine = reactLog.filter((r) => r.game === gameNo);
@@ -1691,7 +1720,7 @@
     });
     const el = document.createElement('span');
     el.className = 'me__hint';
-    el.textContent = '반응 · ' + [0, 1, 2].filter((i) => counts[i].fire + counts[i].stop).map((i) => v.names[i] + ' 🔥' + counts[i].fire + ' ✋' + counts[i].stop).join(' · ') + (afterAlarm ? ' · 부추긴 뒤 경보 ' + afterAlarm + '번' : '');
+    el.textContent = '반응 · ' + [0, 1, 2].filter((i) => counts[i].fire + counts[i].stop).map((i) => v.names[i] + ' 부추김 ' + counts[i].fire + ' · 말림 ' + counts[i].stop).join(' · ') + (afterAlarm ? ' · 부추긴 뒤 경보 ' + afterAlarm + '번' : '');
     bd.appendChild(el);
   }
 
@@ -1700,7 +1729,7 @@
     soloSave = CAMP.load();
     const un = CAMP.unlocked(soloSave, UNLOCK_ALL);
     const scr = SCR.solo;
-    $('[data-star-total]', scr).innerHTML = '★ ' + CAMP.starTotal(soloSave) + '/9 <small>도시 금고 별</small>';
+    $('[data-star-total]', scr).innerHTML = '<i class="star is-on"></i> ' + CAMP.starTotal(soloSave) + '/9 <small>도시 금고 별</small>';
     const pins = $('[data-pins]', scr);
     pins.innerHTML = '';
     let highest = 1;
@@ -1716,7 +1745,7 @@
       b.style.top = pos[1] + '%';
       if (open) b.dataset.pin = vt.id;
       const stars = rec && rec.stars ? rec.stars : [0, 0, 0];
-      b.innerHTML = '<span class="vault-pin__icon">' + vt.icon + (vt.soon ? '' : '<span class="vault-pin__no">' + vt.id + '</span>') + '</span>' +
+      b.innerHTML = '<span class="vault-pin__icon">' + IC(vt.icon) + (vt.soon ? '' : '<span class="vault-pin__no">' + vt.id + '</span>') + '</span>' +
         '<span class="vault-pin__name">' + (vt.soon ? '곧 · 공사 중' : esc(vt.name)) + '</span>' +
         (vt.soon ? '' : open ? '<span class="stars">' + stars.map((x) => '<i class="star' + (x ? ' is-on' : '') + '"></i>').join('') + '</span>'
           : '<span class="vault-pin__lock">' + esc(CAMP.vault(vt.id - 1).name) + ' 클리어</span>');
@@ -1732,7 +1761,7 @@
     $('[data-presets]', scr).innerHTML = CAMP.PRESETS.map((pr) => {
       const ok = un.presets.indexOf(pr.id) >= 0;
       return '<button class="preset preset--' + pr.id + (ok ? '' : ' is-locked') + '" data-preset="' + pr.id + '"' + (ok ? '' : ' disabled') + '>' +
-        '<span class="preset__name">' + pr.name + (ok ? '' : ' <span class="tag tag--lock">🔒 ' + esc(pr.lock || '') + '</span>') + (pr.testing ? ' <span class="tag tag--test">시험 중</span>' : '') + '</span>' +
+        '<span class="preset__name">' + pr.name + (ok ? '' : ' <span class="tag tag--lock">' + IC('lock') + ' ' + esc(pr.lock || '') + '</span>') + (pr.testing ? ' <span class="tag tag--test">시험 중</span>' : '') + '</span>' +
         '<span class="preset__faces">' + npcHTML(pr.npcs[0], 34, 1) + npcHTML(pr.npcs[1], 34, 2) + '</span>' +
         '<span class="preset__note">' + esc(pr.note) + '</span></button>';
     }).join('');
@@ -1744,14 +1773,14 @@
     }).join('');
     $$('[data-acc]', scr).forEach((b) => b.classList.toggle('is-sel', +b.dataset.acc === freeAcc));
     const hard = CAMP.HARD_PAIRS.filter((pr) => freePick.indexOf(pr[0]) >= 0 && freePick.indexOf(pr[1]) >= 0)[0];
-    $('[data-free-warn]', scr).textContent = hard ? '⚠ 어려운 조합 · ' + npcName(hard[0]) + ' + ' + npcName(hard[1]) : '';
+    $('[data-free-warn]', scr).innerHTML = hard ? IC('warn') + ' 어려운 조합 · ' + esc(npcName(hard[0]) + ' + ' + npcName(hard[1])) : '';
     $('[data-act="free-start"]', scr).disabled = freePick.length !== 2;
   }
   function openVaultCard(id) {
     const vt = CAMP.vault(id);
     const rec = (soloSave.vaults[id]) || { stars: [0, 0, 0], plays: 0, best: null };
     const c = $('[data-vault-card]', SCR.solo);
-    $('[data-vc-icon]', c).textContent = vt.icon;
+    $('[data-vc-icon]', c).innerHTML = IC(vt.icon);
     $('[data-vc-name]', c).textContent = '금고 ' + vt.id + ' · ' + vt.name;
     $('[data-vc-desc]', c).textContent = vt.desc;
     $('[data-vc-rule]', c).textContent = vt.rule;
@@ -1863,7 +1892,7 @@
     const scr = SCR.stars;
     $('[data-sr-top]', scr).textContent = '금고 ' + vt.id + ' 결과';
     $('[data-sr-sub]', scr).textContent = vt.name;
-    $('[data-sr-icon]', scr).textContent = vt.icon;
+    $('[data-sr-icon]', scr).innerHTML = IC(vt.icon);
     $('[data-sr-title]', scr).innerHTML = esc(vt.name) + (j.stars[0] ? ' · 클리어' : '') + '<small>' + esc(solo.npcs.map(npcName).join(' · ')) + '과 ' + (soloResult.v.acts || 4) + '막</small>';
     $('[data-sr-rank]', scr).innerHTML = j.rank + '위<small>금고 ' + fmt(soloResult.vault) + '</small>';
     const rows = $('[data-sr-rows]', scr);
@@ -1885,10 +1914,10 @@
       if (my !== gameNo || cur !== 'stars') return;
       if (!soloResult.news.length) { un.innerHTML = nextGoalHTML(vt, j); un.hidden = false; return; }
       un.innerHTML = '<div class="unlocks__title">새로 열림</div>' + soloResult.news.map((n) => {
-        if (n.kind === 'vault') { const v2 = CAMP.vault(n.id); return '<div class="unlock"><span class="unlock__icon">' + v2.icon + '</span><span class="unlock__kind">금고</span><span class="unlock__name">' + esc(n.name) + '</span></div>'; }
+        if (n.kind === 'vault') { const v2 = CAMP.vault(n.id); return '<div class="unlock"><span class="unlock__icon">' + IC(v2.icon) + '</span><span class="unlock__kind">금고</span><span class="unlock__name">' + esc(n.name) + '</span></div>'; }
         if (n.kind === 'npc') return '<div class="unlock"><span class="unlock__icon">' + npcHTML(n.id, 46, 1) + '</span><span class="unlock__kind">자유 대전</span><span class="unlock__name">' + esc(npcName(n.id)) + '</span></div>';
-        if (n.kind === 'preset') { const pr = CAMP.PRESETS.filter((x) => x.id === n.id)[0]; return '<div class="unlock"><span class="unlock__icon">🎲</span><span class="unlock__kind">자유 대전</span><span class="unlock__name">' + esc(pr ? pr.name : n.id) + ' 프리셋</span></div>'; }
-        return '<div class="unlock unlock--cosmetic"><span class="unlock__icon">🧦</span><span class="unlock__kind">꾸미기 · ★★★</span><span class="unlock__name">' + esc(n.name) + '</span></div>';
+        if (n.kind === 'preset') { const pr = CAMP.PRESETS.filter((x) => x.id === n.id)[0]; return '<div class="unlock"><span class="unlock__icon">' + IC('dice') + '</span><span class="unlock__kind">자유 대전</span><span class="unlock__name">' + esc(pr ? pr.name : n.id) + ' 프리셋</span></div>'; }
+        return '<div class="unlock unlock--cosmetic"><span class="unlock__icon">' + IC('sock') + '</span><span class="unlock__kind">꾸미기 · 별 3개</span><span class="unlock__name">' + esc(n.name) + '</span></div>';
       }).join('');
       un.hidden = false;
     }, 400 + 650 * 3 + 200);
@@ -1907,7 +1936,7 @@
       else if (nextV && !nextV.soon) { kind = '다음 금고'; name = '금고 ' + nextV.id + ' ' + nextV.name; }
       else { kind = '별 모두 모음'; name = '자유 대전으로'; }
     }
-    return '<div class="unlocks__title">다음 목표</div><div class="unlock"><span class="unlock__icon">🎯</span><span class="unlock__kind">' + esc(kind) + '</span><span class="unlock__name">' + esc(name) + '</span></div>';
+    return '<div class="unlocks__title">다음 목표</div><div class="unlock"><span class="unlock__icon">' + IC('target') + '</span><span class="unlock__kind">' + esc(kind) + '</span><span class="unlock__name">' + esc(name) + '</span></div>';
   }
   function soloAgain() {
     if (!solo) return;
@@ -1983,7 +2012,7 @@
     3: { text: '가방 <kbd>B</kbd> 공동 몫 · 주머니 <kbd>P</kbd> 내 몫, 액수 비밀', target: () => $('[data-state="placed"] .peek', SCR.game), dir: 'down', screen: 'game' },
     4: { text: '주머니는 탈출 성공 시 내 금고 · 경찰 오면 몰수', target: () => $$('.me__block', SCR.game)[2], dir: 'down', screen: 'game' },
     5: { text: '경보 4장째 경찰 · 가방 절반, 주머니 몰수', target: () => $('.alarm-lamps', SCR.game), dir: 'up', screen: 'game' },
-    6: { text: '🖐 나눔 · ✊ 챙김 · 표에서 내 몫 확인', target: () => $('.share-grid', SCR.vote), dir: 'up', screen: 'vote' },
+    6: { text: IC('share') + ' 나눔 / ' + IC('take') + ' 챙김 고르기 · 표에서 내 몫 확인', target: () => $('.share-grid', SCR.vote), dir: 'up', screen: 'vote' },
     7: { text: '혼자 챙김 50% · 둘이 챙김이면 나눈 쪽 60%', target: () => $('.result__split', SCR.result), dir: 'down', screen: 'result' },
     8: { text: '장비 2장, 판에 한 번씩', target: () => $$('.me__block', SCR.game)[1], dir: 'down', screen: 'game' },
     9: { text: '말버릇 주의 · 상대 읽기 단서', target: () => panelOf(Object.keys(seatNpc).map(Number).filter((s2) => seatNpc[s2] === 'teolbo')[0]), dir: 'left', screen: 'game' }

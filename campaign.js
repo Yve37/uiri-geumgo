@@ -22,36 +22,36 @@
   /* 금고 데이터 — 승률 조정은 09 명세 3-5절 순서(NPC 버릇 → alarmCount ±1 → loot 1장)로만 */
   var VAULTS = [
     {
-      id: 1, icon: '📮', name: '동네 우체국', desc: '경보 적고 시간 넉넉한 첫 금고',
-      rule: '경보 4장 · 경찰 4장째 · 차례 40초 · 장비 도청기·테이프',
+      id: 1, icon: 'mailbox', name: '동네 우체국', desc: '경보 적고 시간 넉넉한 첫 금고',
+      rule: '경보 4장 · 경찰 4장째 · 차례 60초 · 장비 도청기·테이프',
       npcs: ['teolbo', 'kongal'], tellAcc: 0.85, tutorial: true,
       override: {
         vaultTypes: [],
         alarmCount: 4, alarmLimit: 4,
         gearDeck: ['tap', 'tap', 'tap', 'tape', 'tape', 'tape'],
-        time: { turn: 40, place: 20, vote: 25, hold: 6, alarm: 8, countdown: 1.2 }
+        time: { turn: 60, place: 60, vote: 60, hold: 10, alarm: 15, countdown: 1.2 }
       },
       stars: ['1위', '"의리 만세" 2번 이상', '주머니에 3막 이상 넣고 몰수 0번'],
       intro: [],
       unlock: { vaults: [2], npcs: ['teolbo', 'kongal'], presets: ['easy'], cosmetic: '양말 "우체국 줄무늬"' }
     },
     {
-      id: 2, icon: '⚓', name: '항구 창고', desc: '큰 상자 많고 버티기가 도는 창고',
-      rule: '600 세 장 · 경보 5장 · 차례 30초 · 장비 버티기·도청기·테이프',
+      id: 2, icon: 'anchor', name: '항구 창고', desc: '큰 상자 많고 버티기가 도는 창고',
+      rule: '600 세 장 · 경보 5장 · 차례 60초 · 장비 버티기·도청기·테이프',
       npcs: ['kongal', 'dolsoe'], tellAcc: 0.8,
       override: {
         vaultTypes: [],
         loot: [100, 100, 100, 200, 200, 200, 300, 300, 400, 600, 600, 600],
         alarmCount: 5,
         gearDeck: ['hold', 'hold', 'hold', 'tap', 'tap', 'tape', 'tape', 'tape'],
-        time: { turn: 30, place: 15, vote: 20, hold: 5, alarm: 6, countdown: 1.2 }
+        time: { turn: 60, place: 60, vote: 60, hold: 10, alarm: 15, countdown: 1.2 }
       },
       stars: ['1위', '경찰 출동 0번', '탈출 선언 1번 이상 · 그 막 경찰 없음'],
       intro: ['버티기 · 남의 탈출 막기 · 막히면 그 사람이 한 장 더', '600 · 가방만 · 주머니 300 이하'],
       unlock: { vaults: [3], npcs: ['dolsoe'], presets: [], cosmetic: '탈출 차 "고깃배"' }
     },
     {
-      id: 3, icon: '🏮', name: '시장 상인회', desc: '잔돈뿐이라 누구나 챙기는 곳',
+      id: 3, icon: 'lantern', name: '시장 상인회', desc: '잔돈뿐이라 누구나 챙기는 곳',
       rule: '전부 300 이하 · 경보 5장 · 기본 시간 · 장비 몸수색·도청기',
       npcs: ['yeosi', 'dolsoe'], tellAcc: 0.8,
       override: {
@@ -64,9 +64,9 @@
       intro: ['몸수색 · 1명 주머니 몰래 확인', '여시 · 말끝 "~" 주의'],
       unlock: { vaults: [], npcs: ['yeosi'], presets: ['normal'], cosmetic: '손 모양 "시장 바구니 주먹"' }
     },
-    { id: 4, icon: '🎰', name: '카지노', soon: true },
-    { id: 5, icon: '🏛️', name: '경찰서 옆 은행', soon: true },
-    { id: 6, icon: '🚂', name: '중앙 은행', soon: true }
+    { id: 4, icon: 'slot', name: '카지노', soon: true },
+    { id: 5, icon: 'bank', name: '경찰서 옆 은행', soon: true },
+    { id: 6, icon: 'train', name: '중앙 은행', soon: true }
   ];
   /* 별 6개 이상이면 부엉 + 어려움 */
   var HARD_STARS = 6;
